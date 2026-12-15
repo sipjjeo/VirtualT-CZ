@@ -7,6 +7,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+# The built-in GITHUB_TOKEN stays read-only: this workflow only compiles and
+# archives CI packages.  The shipped .deb bundles proprietary ROM images that
+# are NOT committed to this public repo (see NOTICE.md), so release assets are
+# assembled locally with ROMs and uploaded manually — CI must not overwrite
+# them.
 jobs:
   package:
     name: deb (${{ matrix.arch }})
@@ -35,8 +40,8 @@ jobs:
       - name: Build headless frontend (smoke test)
         run: make host CC=${{ matrix.cc }}
 
-      - name: Build package
-        run: make dist CC=${{ matrix.cc }} CROSS=${{ matrix.cross }} ARCH=${{ matrix.arch }}
+      - name: Build package (ROM-less CI artifact)
+        run: make dist CC=${{ matrix.cc }} CROSS=${{ matrix.cross }} ARCH=${{ matrix.arch }} INCLUDE_ROMS=0
 
       - uses: actions/upload-artifact@v4
         with:
@@ -44,8 +49,8 @@ jobs:
           path: dist/*.deb
           if-no-files-found: error
 
-  release:
-    name: attach packages to release
+  stage:
+    name: list CI packages on tag
     needs: package
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-22.04
@@ -55,7 +60,5 @@ jobs:
           pattern: virtualt-*
           merge-multiple: true
           path: dist
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*.deb
-          generate_release_notes: true
+      - name: Show CI artifacts (release .deb is attached manually)
+        run: ls -l dist/
