@@ -1,0 +1,21 @@
+# build products
+build/
+obj/
+*.o
+*.exe
+
+# ROM images: proprietary firmware, never commit (see NOTICE.md)
+roms/**/*.bin
+roms/**/RAM.bin
+
+# editor / OS noise
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# screenshots dumped by --out
+*.ppm
+dist/*.deb
+

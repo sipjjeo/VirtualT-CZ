@@ -1,0 +1,32 @@
+#!/bin/sh
+# APPLaunch wrapper for VirtualT (TRS-80 Model 100 family emulator).
+#
+# APPLaunch runs Terminal=false entries with execlp and no argument splitting,
+# so the ROM directory and the display settings are resolved here instead of
+# being passed on the .desktop line.  Works from /usr/share/APPLaunch/bin as
+# well as from a staging tree.
+#
+# SCALE / TABS / HINTS live in a per-user copy of virtualt.conf so that the
+# in-app shortcuts (fn6, fn0, fn9) can rewrite them without root:
+#   ~/.config/virtualt/virtualt.conf   <- created from share/virtualt/virtualt.conf
+# Optional escape hatch: VT_ARGS="--model m102" run-virtualt
+set -eu
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+
+DEFAULT_CONF="$ROOT/share/virtualt/virtualt.conf"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/virtualt/virtualt.conf"
+
+if mkdir -p "$(dirname -- "$CONF")" 2>/dev/null && [ ! -f "$CONF" ]; then
+	cp "$DEFAULT_CONF" "$CONF" 2>/dev/null || true
+fi
+[ -w "$CONF" ] || CONF="$DEFAULT_CONF"
+
+SCALE=text
+if [ -f "$CONF" ]; then
+	# shellcheck disable=SC1090
+	. "$CONF"
+fi
+
+exec env VT_CONF="$CONF" \
+	"$ROOT/bin/vtz-fbdev" --rom-dir "$ROOT/share/virtualt/roms" \
+	--scale "${SCALE:-text}" ${VT_ARGS:-}

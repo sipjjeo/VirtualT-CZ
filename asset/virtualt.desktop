@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=VirtualT
+Name[zh_CN]=VirtualT 模拟器
+Comment=TRS-80 Model 100 family emulator
+Comment[zh_CN]=TRS-80 Model 100 系列便携机模拟器
+Exec=bin/run-virtualt
+Icon=share/images/virtualt.png
+Terminal=false
+Categories=Utility;Emulator;
+StartupNotify=false

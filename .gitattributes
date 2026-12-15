@@ -1,0 +1,18 @@
+# keep sources LF even on Windows checkouts
+*.c    text eol=lf
+*.h    text eol=lf
+*.sh   text eol=lf
+Makefile text eol=lf
+*.md   text eol=lf
+
+# extension-less shell scripts / configs: must stay LF or the device refuses to run them
+asset/run-virtualt      text eol=lf
+asset/postinst          text eol=lf
+asset/virtualt.conf     text eol=lf
+asset/virtualt.desktop  text eol=lf
+.github/workflows/*.yml text eol=lf
+
+# binary payloads
+*.png  binary
+*.deb  binary
+*.bin  binary
